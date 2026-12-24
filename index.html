@@ -133,8 +133,8 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
     <div class="field"><label>Starting dislikes 👎</label><input id="pDislikes" type="number" min="0" step="1" value="0" placeholder="0"></div>
     <div class="field"><label>Individual app offer (%)</label><input id="pDiscount" type="number" min="0" max="100" step="1" placeholder="Leave blank to use global offer"></div>
     <div class="field full"><label><input id="pFree" type="checkbox" style="width:auto;margin-right:8px">Free or not — tick this box to make this app/product FREE</label></div>
-    <div class="field full"><label>App logo / main product image</label><input id="pImage" type="file" accept="image/*"></div>
-    <div class="field full"><label>Gallery photos (upload up to 5 images)</label><input id="pGallery" type="file" accept="image/*" multiple></div>
+    <div class="field full"><label>App logo / main product image URL</label><input id="pImage" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div>
+    <div class="field full"><label>Gallery image URLs (up to 5, one URL per line)</label><textarea id="pGallery" rows="3" placeholder="https://i.ibb.co/image-1.jpg&#10;https://i.ibb.co/image-2.jpg"></textarea></div>
     <div class="field full"><label>Related YouTube video link</label><input id="pYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..."></div>
     <div class="field full"><label>Short description</label><textarea id="pDesc" rows="2" placeholder="A short introduction to this app"></textarea></div>
     <div class="field full"><label>Long description</label><textarea id="pLongDesc" rows="6" placeholder="Write the complete app description, how it works, and what customers should know"></textarea></div>
@@ -143,11 +143,11 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
    <h3 style="margin-top:24px">Existing products</h3><div id="adminProducts"></div>
   </div>
   <div id="offersAdmin" class="admin-tab panel hidden"><h2>Global Offers</h2><p class="muted">Set one offer for all apps/products here, or set a different offer for each item in Manage Apps → Edit App. An individual offer overrides the global offer.</p><div class="field"><label>Discount percentage</label><input id="discount" type="number" min="0" max="100" placeholder="20"></div><div class="row" style="margin-top:12px"><button onclick="applyDiscount()">Apply offer</button><button class="secondary" onclick="removeDiscount()">Remove all offers</button></div><p id="offerStatus" class="muted"></p></div>
-  <div id="bannerAdmin" class="admin-tab panel hidden"><h2>Homepage Banner Management</h2><div class="field"><label>Upload promotional poster</label><input id="posterFile" type="file" accept="image/*"></div><div class="form-grid" style="margin-top:10px"><div class="field"><label>Banner title</label><input id="posterTitle"></div><div class="field"><label>Button text (optional)</label><input id="posterButton"></div><div class="field full"><label>Short description</label><textarea id="posterDesc"></textarea></div></div><div class="row" style="margin-top:12px"><button onclick="saveBanner()">Save banner</button><button class="secondary" onclick="removeBanner()">Remove banner</button></div><p class="muted">The latest saved poster is shown at the top of the homepage.</p></div>
+  <div id="bannerAdmin" class="admin-tab panel hidden"><h2>Homepage Banner Management</h2><div class="field"><label>Promotional poster image URL</label><input id="posterFile" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div><div class="form-grid" style="margin-top:10px"><div class="field"><label>Banner title</label><input id="posterTitle"></div><div class="field"><label>Button text (optional)</label><input id="posterButton"></div><div class="field full"><label>Short description</label><textarea id="posterDesc"></textarea></div></div><div class="row" style="margin-top:12px"><button onclick="saveBanner()">Save banner</button><button class="secondary" onclick="removeBanner()">Remove banner</button></div><p class="muted">The latest saved poster is shown at the top of the homepage.</p></div>
   <div id="settingsAdmin" class="admin-tab panel hidden"><h2>Website Settings</h2><div class="form-grid">
    <div class="field"><label>Website name</label><input id="sName"></div><div class="field"><label>Tagline</label><input id="sTag"></div>
    <div class="field full"><label>Website description</label><textarea id="sDesc"></textarea></div>
-   <div class="field"><label>Upload / change logo</label><input id="sLogo" type="file" accept="image/*"></div><div class="field"><label>Primary colour</label><input id="sColor" type="color" value="#6c4cf1"></div>
+   <div class="field"><label>Website logo image URL</label><input id="sLogo" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div><div class="field"><label>Primary colour</label><input id="sColor" type="color" value="#6c4cf1"></div>
    <div class="field"><label>Phone number</label><input id="sWhats" placeholder="Country code + number"></div><div class="field"><label>Telegram link</label><input id="sTelegram" placeholder="https://t.me/..."></div>
    <div class="field"><label>Instagram link</label><input id="sInstagram"></div><div class="field"><label>Contact email</label><input id="sEmail" type="email"></div>
    <div class="field full"><label>Copyright text</label><input id="sCopyright"></div>
@@ -164,7 +164,7 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
     <div class="field full"><label><input id="adEnabled" type="checkbox" style="width:auto;margin-right:8px">Enable website opening ad</label></div>
     <div class="field"><label>Ad type</label><select id="adType"><option value="image">Photo Ad</option><option value="video">Video Ad</option></select></div>
     <div class="field"><label>Repeat interval (minutes; 0 = show every time website is opened or resumed)</label><input id="adRepeat" type="number" min="0" max="1440" value="0"></div>
-    <div class="field full"><label>Upload photo or video</label><input id="adMedia" type="file" accept="image/*,video/*"></div>
+    <div class="field full"><label>Advertisement image or video URL</label><input id="adMedia" type="url" placeholder="https://i.ibb.co/... or direct video URL" inputmode="url"></div>
     <div class="field full"><label>Ad heading (optional)</label><input id="adTitle"></div>
     <div class="field full"><label>Ad description (optional)</label><textarea id="adDescription" rows="2"></textarea></div>
     <div class="field full"><label>Ad destination link (optional)</label><input id="adLink" type="url" placeholder="https://example.com"></div>
@@ -174,7 +174,7 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
    <h3 style="margin-top:20px">Saved Advertisements</h3>
    <div id="savedAdsList"></div>
   </div>
-  <div id="coursesAdmin" class="admin-tab panel hidden"><h2>Add / Edit Course</h2><input id="cEditId" type="hidden"><div class="form-grid"><div class="field"><label>Course name</label><input id="cName"></div><div class="field"><label>Price (₹)</label><input id="cPrice" type="number" min="0"></div><div class="field"><label>Star rating (0–5)</label><input id="cRating" type="number" min="0" max="5" step="0.1" placeholder="4.5"></div><div class="field"><label>Starting likes 👍</label><input id="cLikes" type="number" min="0" step="1" value="0" placeholder="0"></div><div class="field"><label>Starting dislikes 👎</label><input id="cDislikes" type="number" min="0" step="1" value="0" placeholder="0"></div><div class="field"><label>Individual course offer (%)</label><input id="cDiscount" type="number" min="0" max="100" step="1" placeholder="Optional discount"></div><div class="field full"><label><input id="cFree" type="checkbox" style="width:auto;margin-right:8px">Free or not — tick this box to make this course FREE</label></div><div class="field full"><label>Course main photo</label><input id="cImage" type="file" accept="image/*"></div><div class="field full"><label>Course gallery photos (up to 5)</label><input id="cGallery" type="file" accept="image/*" multiple></div><div class="field full"><label>Short description</label><textarea id="cDesc" rows="2"></textarea></div><div class="field full"><label>Full course details</label><textarea id="cLongDesc" rows="5"></textarea></div><div class="field full"><label>Course features / what is included</label><textarea id="cDetails" rows="3"></textarea></div><div class="field full"><label>Related YouTube video link</label><input id="cYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..."></div></div><div class="row" style="margin-top:12px"><button onclick="saveCourse()">Save Course</button><button class="secondary" onclick="clearCourseForm()">Clear form</button></div><h3 style="margin-top:22px">Existing courses</h3><div id="adminCourses"></div></div>
+  <div id="coursesAdmin" class="admin-tab panel hidden"><h2>Add / Edit Course</h2><input id="cEditId" type="hidden"><div class="form-grid"><div class="field"><label>Course name</label><input id="cName"></div><div class="field"><label>Price (₹)</label><input id="cPrice" type="number" min="0"></div><div class="field"><label>Star rating (0–5)</label><input id="cRating" type="number" min="0" max="5" step="0.1" placeholder="4.5"></div><div class="field"><label>Starting likes 👍</label><input id="cLikes" type="number" min="0" step="1" value="0" placeholder="0"></div><div class="field"><label>Starting dislikes 👎</label><input id="cDislikes" type="number" min="0" step="1" value="0" placeholder="0"></div><div class="field"><label>Individual course offer (%)</label><input id="cDiscount" type="number" min="0" max="100" step="1" placeholder="Optional discount"></div><div class="field full"><label><input id="cFree" type="checkbox" style="width:auto;margin-right:8px">Free or not — tick this box to make this course FREE</label></div><div class="field full"><label>Course main photo URL</label><input id="cImage" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div><div class="field full"><label>Course gallery image URLs (up to 5, one URL per line)</label><textarea id="cGallery" rows="3" placeholder="https://i.ibb.co/course-1.jpg&#10;https://i.ibb.co/course-2.jpg"></textarea></div><div class="field full"><label>Short description</label><textarea id="cDesc" rows="2"></textarea></div><div class="field full"><label>Full course details</label><textarea id="cLongDesc" rows="5"></textarea></div><div class="field full"><label>Course features / what is included</label><textarea id="cDetails" rows="3"></textarea></div><div class="field full"><label>Related YouTube video link</label><input id="cYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..."></div></div><div class="row" style="margin-top:12px"><button onclick="saveCourse()">Save Course</button><button class="secondary" onclick="clearCourseForm()">Clear form</button></div><h3 style="margin-top:22px">Existing courses</h3><div id="adminCourses"></div></div>
  </section>
  <footer id="footer">© <span id="copyright">Revelio Store</span></footer>
 </main>
@@ -187,7 +187,6 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getStorage, ref, uploadString, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js";
 
 // Replace these values with your Firebase project's Web App configuration.
 const firebaseConfig = {
@@ -198,11 +197,11 @@ const firebaseConfig = {
   messagingSenderId: "13025562342",
   appId: "1:13025562342:web:06dc6232d648179821b527"
 };
-let app, db, auth, storage, firebaseReady=false;
+let app, db, auth, firebaseReady=false;
 try {
   const configReady=Object.values(firebaseConfig).every(v=>typeof v==="string" && v && !v.startsWith("YOUR_"));
   if(!configReady) throw new Error("Firebase config placeholders must be replaced.");
-  app=initializeApp(firebaseConfig); db=getFirestore(app); auth=getAuth(app); storage=getStorage(app);
+  app=initializeApp(firebaseConfig); db=getFirestore(app); auth=getAuth(app);
   firebaseReady=true;
 } catch(e) { console.error("Firebase initialization:",e); }
 const stateRef=()=>doc(db,"revelioStore","main");
@@ -220,24 +219,18 @@ window.firebaseLogout=async()=>signOut(auth);
 if(auth) onAuthStateChanged(auth,user=>{
  window.firebaseUser=user||null;
  const nav=document.getElementById("navAdmin");
- if(nav) nav.style.display=user?"inline-flex":"none";
+ // Keep the Admin entry visible while signed out so the user can open the login form.
+ if(nav) nav.style.display="inline-flex";
+ if(user && document.getElementById("adminLogin") && !document.getElementById("adminLogin").classList.contains("hidden")) {
+   showView("adminView",nav);
+   if(typeof loadSettingsForm==="function") loadSettingsForm();
+   if(typeof loadAdForm==="function") loadAdForm();
+ }
  if(!user && document.getElementById("adminView") && !document.getElementById("adminView").classList.contains("hidden")) {
-   document.getElementById("adminView").classList.add("hidden");
    showView("homeView",document.querySelector("nav button:nth-child(2)"));
  }
 });
-window.firebaseUploadDataURL=async(dataURL,path)=>{
- if(!firebaseReady) return dataURL;
- const fileRef=ref(storage,path);
- await uploadString(fileRef,dataURL,"data_url");
- return await getDownloadURL(fileRef);
-};
-window.firebaseUploadFile=async(file,path)=>{
- if(!firebaseReady) throw new Error("Configure Firebase Storage before uploading large media.");
- const fileRef=ref(storage,path);
- await uploadBytes(fileRef,file,{contentType:file.type||"application/octet-stream"});
- return await getDownloadURL(fileRef);
-};
+
 </script>
 
 <script>
@@ -259,7 +252,7 @@ async function persist(){
  try{if(window.firebaseReady?.()) await window.firebaseSaveState(stripLarge(cloudSnapshot));}
  catch(e){console.warn('Cloud save unavailable; kept local copy:',e);toast('Saved offline. Firebase sync will retry when available.');}
  let idbError=null;
- // Primary save: IndexedDB (supports larger image data than localStorage).
+ // Primary save: IndexedDB; URL-based media references also fit the localStorage fallback.
  try{
   if(!storeDB)storeDB=await openStoreDB();
   await new Promise((resolve,reject)=>{
@@ -270,8 +263,8 @@ async function persist(){
    tx.onerror=()=>reject(tx.error||new Error('IndexedDB write failed.'));
    tx.onabort=()=>reject(tx.error||new Error('IndexedDB save was interrupted.'));
   });
-  // Keep a small recovery copy without large images; the full content is in IndexedDB.
-  try{localStorage.setItem(KEY,JSON.stringify({...snapshot,settings:{...snapshot.settings,logo:undefined},products:snapshot.products.map(p=>({...p,image:undefined,gallery:[]})),courses:snapshot.courses.map(c=>({...c,image:undefined,gallery:[]})),banner:null,ads:{...snapshot.ads,items:[]}}))}catch(e){}
+  // URL-based media references are small, so keep them in the local recovery copy too.
+  try{localStorage.setItem(KEY,JSON.stringify(snapshot))}catch(e){}
   return true;
  }catch(error){
   idbError=error;
@@ -330,7 +323,8 @@ async function initializeStore(){
  startAdSchedule();
 }
 function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
-function fileData(file,maxSize=900,quality=0.68){return new Promise((resolve,reject)=>{if(!file)return resolve(null);if(!file.type.startsWith('image/'))return reject(new Error('Please choose a valid image file.'));const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{try{const scale=Math.min(1,maxSize/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',quality); Promise.resolve(window.firebaseUploadDataURL?.(data,`store-media/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`)).then(resolve).catch(reject);}catch(e){reject(e)}};img.onerror=()=>reject(new Error('Could not read the selected image.'));img.src=reader.result};reader.onerror=()=>reject(new Error('Could not load the selected image.'));reader.readAsDataURL(file)})}
+function cleanMediaUrl(value,label='image'){const url=String(value||'').trim();if(!url)return '';let parsed;try{parsed=new URL(url)}catch(e){throw new Error('Enter a valid '+label+' URL beginning with https:// or http://.')}if(!['https:','http:'].includes(parsed.protocol))throw new Error('Only HTTPS or HTTP media URLs are allowed.');return url}
+function galleryUrls(value){return String(value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,5).map(url=>cleanMediaUrl(url,'gallery image'));}
 function discountFor(p){if(p.free===true)return 100;return p.discount!==undefined&&p.discount!==null&&p.discount!==''?Math.max(0,Math.min(100,Number(p.discount)||0)):Math.max(0,Math.min(100,Number(state.discount)||0))}
 function price(p){return Number((Number(p.price)*(1-discountFor(p)/100)).toFixed(2))}
 function displayPrice(p){return discountFor(p)>=100?'':'₹'+price(p).toFixed(2)}
@@ -399,7 +393,16 @@ function renderAdminLists(){
 }
 
 function showView(id,btn){const unavailable=(id==='homeView'&&state.pageVisibility?.apps===false)||(id==='coursesView'&&state.pageVisibility?.courses===false)||(id==='productsView'&&state.pageVisibility?.products===false);['homeView','productDetailView','coursesView','productsView','offersView','listView','contactView','adminLogin','adminView','pageUnavailable'].forEach(x=>document.getElementById(x).classList.add('hidden'));if(unavailable){document.getElementById('pageUnavailable').classList.remove('hidden')}else{document.getElementById(id).classList.remove('hidden')}document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='listView')renderCart()}
-function openAdmin(){showView('adminLogin',document.getElementById('navAdmin'));document.getElementById('pin').value='';document.getElementById('loginError').textContent=''}
+function openAdmin(){
+ const nav=document.getElementById('navAdmin');
+ if(window.firebaseUser){
+  showView('adminView',nav);loadSettingsForm();loadAdForm();return;
+ }
+ showView('adminLogin',nav);
+ document.getElementById('pin').value='';
+ document.getElementById('adminPassword').value='';
+ document.getElementById('loginError').textContent='';
+}
 function updateAdminLockoutUI(){
  const remaining=Math.max(0,Math.ceil((adminLockoutUntil-Date.now())/1000));
  const pin=document.getElementById('pin');
@@ -420,16 +423,35 @@ async function login(){
  const password=document.getElementById('adminPassword').value;
  const error=document.getElementById('loginError');
  if(Date.now()<adminLockoutUntil){updateAdminLockoutUI();return}
+ if(!email || !password){error.textContent='Enter both admin email and password.';return}
  try{
-  if(!window.firebaseReady?.()) throw new Error('Firebase is not configured. Add your Firebase Web App config first.');
-  await window.firebaseLogin(email,password);
-  failedAdminAttempts=0;adminLockoutUntil=0;updateAdminLockoutUI();
+  if(!window.firebaseReady?.() || typeof window.firebaseLogin!=='function') {
+   throw new Error('Firebase did not initialize. Check the Firebase config and that the site is deployed on HTTPS.');
+  }
+  const credential=await window.firebaseLogin(email,password);
+  if(!credential || !credential.user) throw new Error('Firebase sign-in did not return an authenticated user.');
+  window.firebaseUser=credential.user;
+  failedAdminAttempts=0;adminLockoutUntil=0;
+  if(adminLockoutTimer){clearInterval(adminLockoutTimer);adminLockoutTimer=null;}
+  document.getElementById('pin').disabled=false;
+  document.getElementById('adminPassword').disabled=false;
   showView('adminView',document.getElementById('navAdmin'));
   loadSettingsForm();loadAdForm();toast('Admin access opened');
  }catch(e){
+  console.error('Admin login failed:',e);
   failedAdminAttempts++;
   if(failedAdminAttempts>=5){adminLockoutUntil=Date.now()+60000;updateAdminLockoutUI();}
-  error.textContent=e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'||e.code==='auth/user-not-found'?'Incorrect email or password.':(e.message||'Login failed.');
+  const messages={
+   'auth/invalid-credential':'Email or password is incorrect. Check the Admin account in Firebase Authentication.',
+   'auth/wrong-password':'Incorrect password.',
+   'auth/user-not-found':'No Admin account exists with this email.',
+   'auth/invalid-email':'Enter a valid email address.',
+   'auth/too-many-requests':'Too many attempts. Please wait and try again.',
+   'auth/network-request-failed':'Network error. Check your internet connection.',
+   'auth/operation-not-allowed':'Enable Email/Password sign-in in Firebase Authentication.',
+   'auth/unauthorized-domain':'Add this website domain to Firebase Authentication → Settings → Authorized domains.'
+  };
+  error.textContent=messages[e.code]||e.message||'Login failed. Check the browser console for details.';
  }
 }
 async function logout(){try{await window.firebaseLogout?.()}catch(e){console.warn(e)}showView('homeView',document.querySelector('nav button:nth-child(2)'))}
@@ -443,10 +465,9 @@ async function saveProduct(){
   if(!name||priceInput===''||!Number.isFinite(pr)||pr<0){toast('Enter the app name and a valid price');return}
   const editId=document.getElementById('editId').value;
   const old=state.products.find(p=>p.id===editId);
-  const image=await fileData(document.getElementById('pImage').files[0]);
-  const galleryFiles=Array.from(document.getElementById('pGallery').files||[]).slice(0,5);
-  const uploadedGallery=await Promise.all(galleryFiles.map(file=>fileData(file,900,0.68)));
-  const gallery=uploadedGallery.length?uploadedGallery:(old?.gallery||[]);
+  const image=cleanMediaUrl(document.getElementById('pImage').value,'product image');
+  const enteredGallery=galleryUrls(document.getElementById('pGallery').value);
+  const gallery=enteredGallery.length?enteredGallery:(old?.gallery||[]);
   const p={id:editId||String(Date.now()),type:document.getElementById('pType').value||'app',name,price:pr,desc:document.getElementById('pDesc').value,longDesc:document.getElementById('pLongDesc').value,details:document.getElementById('pDetails').value,youtube:document.getElementById('pYoutube').value.trim(),rating:document.getElementById('pRating').value===''?(old?.rating??''):Math.max(0,Math.min(5,Number(document.getElementById('pRating').value))),discount:document.getElementById('pDiscount').value===''?'':Math.max(0,Math.min(100,Number(document.getElementById('pDiscount').value))),free:document.getElementById('pFree').checked,likes:nonNegativeCount(document.getElementById('pLikes').value),dislikes:nonNegativeCount(document.getElementById('pDislikes').value),image:image||old?.image||'',gallery};
   if(old)state.products=state.products.map(x=>x.id===p.id?p:x);else state.products.push(p);
   const saved=await persist();if(!saved)return;clearProductForm();render();toast('Details saved successfully');
@@ -457,23 +478,22 @@ async function saveProduct(){
  }
 }
 function clearProductForm(){editId.value='';pType.value='app';pName.value='';pPrice.value='';pRating.value='';pLikes.value='0';pDislikes.value='0';pDiscount.value='';pFree.checked=false;pDesc.value='';pLongDesc.value='';pDetails.value='';pYoutube.value='';pImage.value='';pGallery.value=''}
-function editProduct(id){let p=state.products.find(x=>x.id===id);if(!p)return;editId.value=p.id;pType.value=p.type||'app';pName.value=p.name;pPrice.value=p.price;pRating.value=p.rating??'';pLikes.value=Number(p.likes)||0;pDislikes.value=Number(p.dislikes)||0;pDiscount.value=p.discount??'';pFree.checked=p.free===true;pDesc.value=p.desc||'';pLongDesc.value=p.longDesc||'';pDetails.value=p.details||'';pYoutube.value=p.youtube||'';window.scrollTo({top:document.getElementById('productsAdmin').offsetTop,behavior:'smooth'})}
+function editProduct(id){let p=state.products.find(x=>x.id===id);if(!p)return;editId.value=p.id;pType.value=p.type||'app';pName.value=p.name;pPrice.value=p.price;pRating.value=p.rating??'';pLikes.value=Number(p.likes)||0;pDislikes.value=Number(p.dislikes)||0;pDiscount.value=p.discount??'';pFree.checked=p.free===true;pDesc.value=p.desc||'';pLongDesc.value=p.longDesc||'';pDetails.value=p.details||'';pYoutube.value=p.youtube||'';pImage.value=p.image||'';pGallery.value=(p.gallery||[]).join('\n');window.scrollTo({top:document.getElementById('productsAdmin').offsetTop,behavior:'smooth'})}
 async function deleteProduct(id){if(!confirm('Delete this product?'))return;state.products=state.products.filter(p=>p.id!==id);if(await persist())render()}
 async function applyDiscount(){let n=Number(discount.value);if(!Number.isFinite(n)||n<0||n>100){toast('Enter a discount between 0 and 100');return}state.discount=n;if(await persist()){render();offerStatus.textContent=n===100?'100% offer is active — all apps and products are FREE.':n+'% discount is active for all apps and products.';toast('Global offer applied')}}
 async function removeDiscount(){state.discount=0;discount.value='';if(await persist()){render();offerStatus.textContent='All offers removed. Original prices are displayed.'}}
-async function saveBanner(){let img=await fileData(posterFile.files[0]);if(!img&&!state.banner?.image){toast('Choose a poster image');return}state.banner={image:img||state.banner.image,title:posterTitle.value,desc:posterDesc.value,button:posterButton.value};if(await persist()){render();posterFile.value='';toast('Homepage poster updated')}}
+async function saveBanner(){try{const img=cleanMediaUrl(posterFile.value,'poster image');if(!img&&!state.banner?.image){toast('Enter a poster image URL');return}state.banner={image:img||state.banner.image,title:posterTitle.value,desc:posterDesc.value,button:posterButton.value};if(await persist()){render();toast('Homepage poster updated')}}catch(e){toast(e.message)}}
 async function removeBanner(){state.banner=null;if(await persist()){render();toast('Poster removed')}}
-function loadSettingsForm(){sName.value=state.settings.name||'';sTag.value=state.settings.tag||'';sDesc.value=state.settings.desc||'';sColor.value=state.settings.color||'#2878f0';sWhats.value=state.settings.whats||'';sTelegram.value=state.settings.telegram||'';sInstagram.value=state.settings.instagram||'';sEmail.value=state.settings.email||'';sCopyright.value=state.settings.copyright||'';sShowApps.checked=state.pageVisibility.apps!==false;sShowCourses.checked=state.pageVisibility.courses!==false;sShowProducts.checked=state.pageVisibility.products!==false}
-async function saveSettings(){try{const logo=await fileData(sLogo.files[0],320,0.66);Object.assign(state.settings,{name:sName.value,tag:sTag.value,desc:sDesc.value,color:sColor.value,whats:sWhats.value,telegram:sTelegram.value,instagram:sInstagram.value,email:sEmail.value,copyright:sCopyright.value});state.pageVisibility={apps:sShowApps.checked,courses:sShowCourses.checked,products:sShowProducts.checked};if(logo)state.settings.logo=logo;const saved=await persist();if(saved){render();sLogo.value='';toast('Website settings saved successfully')}}catch(error){console.error('Settings save failed:',error);toast(error.message||'Could not save website settings.')}}
+function loadSettingsForm(){sName.value=state.settings.name||'';sTag.value=state.settings.tag||'';sDesc.value=state.settings.desc||'';sLogo.value=state.settings.logo||'';sColor.value=state.settings.color||'#2878f0';sWhats.value=state.settings.whats||'';sTelegram.value=state.settings.telegram||'';sInstagram.value=state.settings.instagram||'';sEmail.value=state.settings.email||'';sCopyright.value=state.settings.copyright||'';sShowApps.checked=state.pageVisibility.apps!==false;sShowCourses.checked=state.pageVisibility.courses!==false;sShowProducts.checked=state.pageVisibility.products!==false}
+async function saveSettings(){try{const logo=cleanMediaUrl(sLogo.value,'logo image');Object.assign(state.settings,{name:sName.value,tag:sTag.value,desc:sDesc.value,color:sColor.value,whats:sWhats.value,telegram:sTelegram.value,instagram:sInstagram.value,email:sEmail.value,copyright:sCopyright.value});state.pageVisibility={apps:sShowApps.checked,courses:sShowCourses.checked,products:sShowProducts.checked};if(logo)state.settings.logo=logo;const saved=await persist();if(saved){render();toast('Website settings saved successfully')}}catch(error){console.error('Settings save failed:',error);toast(error.message||'Could not save website settings.')}}
 async function changePin(){toast('Admin access uses Firebase Email/Password. Change the password in Firebase Authentication or use the password-reset flow.');}
 async function saveCourse(){
  try{
   const name=cName.value.trim(),priceInput=cPrice.value.trim(),priceValue=Number(priceInput);
   if(!name||priceInput===''||!Number.isFinite(priceValue)||priceValue<0){toast('Enter course name and a valid price');return}
   const id=cEditId.value,old=state.courses.find(c=>c.id===id);
-  const image=await fileData(cImage.files[0],1000,.72);
-  const files=Array.from(cGallery.files||[]).slice(0,5);
-  const uploaded=await Promise.all(files.map(f=>fileData(f,1000,.72)));
+  const image=cleanMediaUrl(cImage.value,'course image');
+  const uploaded=galleryUrls(cGallery.value);
   const course={
    id:id||String(Date.now()),name,price:priceValue,
    rating:cRating.value===''?(old?.rating??''):Math.max(0,Math.min(5,Number(cRating.value))),likes:nonNegativeCount(cLikes.value),dislikes:nonNegativeCount(cDislikes.value),
@@ -493,7 +513,7 @@ function editCourse(id){
  const c=state.courses.find(x=>x.id===id);if(!c)return;
  cEditId.value=c.id;cName.value=c.name||'';cPrice.value=c.price??'';cRating.value=c.rating??'';cLikes.value=Number(c.likes)||0;cDislikes.value=Number(c.dislikes)||0;
  cDiscount.value=c.discount??'';cFree.checked=c.free===true;cDesc.value=c.desc||'';cLongDesc.value=c.longDesc||'';
- cDetails.value=c.details||'';cYoutube.value=c.youtube||'';
+ cDetails.value=c.details||'';cYoutube.value=c.youtube||'';cImage.value=c.image||'';cGallery.value=(c.gallery||[]).join('\n');
  document.getElementById('coursesAdmin').scrollIntoView({behavior:'smooth'});
 }
 async function deleteCourse(id){
@@ -503,7 +523,7 @@ async function deleteCourse(id){
 function courseDetails(id){details(id,'course')}
 
 
-async function readAdFile(file){if(!file)return null;if(!(file.type.startsWith('image/')||file.type.startsWith('video/')))throw new Error('Choose an image or video file.');const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'');const path=`store-ads/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;if(window.firebaseReady?.())return await window.firebaseUploadFile(file,path);if(file.type.startsWith('video/'))throw new Error('Video uploads require Firebase Storage. Configure Firebase first.');return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Could not read ad file.'));r.readAsDataURL(file)})}
+function readAdUrl(value,type){const url=cleanMediaUrl(value,type==='video'?'video':'advertisement image');if(!url)throw new Error('Enter an advertisement media URL.');return url;}
 function ensureAdList(){
  state.ads=state.ads||{enabled:false,repeat:0,items:[]};
  if(!Array.isArray(state.ads.items)){
@@ -525,9 +545,9 @@ function loadAdForm(){
 }
 async function saveAdSettings(){
  try{
-  const file=adMedia.files[0];if(!file){toast('Choose a photo or video to add.');return}
-  const media=await readAdFile(file);ensureAdList();
-  state.ads.items.push({id:'ad-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type:file.type.startsWith('video/')?'video':'image',media,title:adTitle.value.trim(),description:adDescription.value.trim(),link:adLink.value.trim()});
+  const type=adType.value==='video'?'video':'image';
+  const media=readAdUrl(adMedia.value,type);ensureAdList();
+  state.ads.items.push({id:'ad-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type,media,title:adTitle.value.trim(),description:adDescription.value.trim(),link:adLink.value.trim()});
   state.ads.enabled=adEnabled.checked;
   state.ads.repeat=Math.max(0,Math.min(1440,Number(adRepeat.value)||0));
   if(await persist()){
@@ -564,10 +584,7 @@ function showAd(adOverride){
 }
 function openAdLink(){const link=activeAdForLink?.link;if(!link)return;try{const u=new URL(link);if(u.protocol==='https:'||u.protocol==='http:')window.open(u.href,'_blank','noopener')}catch(e){}}
 function previewAd(){
- const file=adMedia.files[0];
- const show=(media,type)=>showAd({enabled:true,type,media,title:adTitle.value,description:adDescription.value,link:adLink.value});
- if(file){readAdFile(file).then(media=>show(media,file.type.startsWith('video/')?'video':'image')).catch(e=>toast(e.message))}
- else toast('Choose a photo or video file to preview.');
+ try{const type=adType.value==='video'?'video':'image';const media=readAdUrl(adMedia.value,type);showAd({enabled:true,type,media,title:adTitle.value,description:adDescription.value,link:adLink.value})}catch(e){toast(e.message)}
 }
 let adScheduleTimer=null;
 function checkAndShowScheduledAd(reason='timer'){
