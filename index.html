@@ -30,6 +30,7 @@
       <div id="brandTagline" class="muted">Digital Store</div>
     </div>
     <div class="row">
+      <button id="homeBtn" class="secondary">Home</button>
       <button id="openAdminBtn" class="secondary">Admin</button>
     </div>
   </header>
@@ -59,7 +60,10 @@
     <section id="adminView" class="panel hidden">
       <div class="row" style="justify-content:space-between;">
         <h2>Admin Dashboard</h2>
-        <button id="logoutBtn" class="danger">Log out</button>
+        <div class="row">
+          <button id="viewStoreBtn" class="secondary">View Store</button>
+          <button id="logoutBtn" class="danger">Log out</button>
+        </div>
       </div>
       <input id="pName" placeholder="App name" />
       <input id="pPrice" type="number" placeholder="Price (₹)" />
@@ -104,6 +108,20 @@
     const productsEl = document.getElementById("products");
     const adminProductsEl = document.getElementById("adminProducts");
     const loginError = document.getElementById("loginError");
+
+    let hasRedirectedOnLogin = false;
+
+    function showStore() {
+      adminLogin.classList.add("hidden");
+      adminView.classList.add("hidden");
+      storeView.classList.remove("hidden");
+    }
+
+    function showAdmin() {
+      storeView.classList.add("hidden");
+      adminLogin.classList.add("hidden");
+      adminView.classList.remove("hidden");
+    }
 
     function toast(msg) {
       const t = document.getElementById("toast");
@@ -153,19 +171,20 @@
       });
     });
 
+    document.getElementById("homeBtn").addEventListener("click", showStore);
+    document.getElementById("viewStoreBtn").addEventListener("click", showStore);
+
     document.getElementById("openAdminBtn").addEventListener("click", () => {
       storeView.classList.add("hidden");
       if (auth.currentUser?.email === ADMIN_EMAIL) {
-        adminView.classList.remove("hidden");
+        showAdmin();
       } else {
+        adminView.classList.add("hidden");
         adminLogin.classList.remove("hidden");
       }
     });
 
-    document.getElementById("cancelLoginBtn").addEventListener("click", () => {
-      adminLogin.classList.add("hidden");
-      storeView.classList.remove("hidden");
-    });
+    document.getElementById("cancelLoginBtn").addEventListener("click", showStore);
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
       loginError.textContent = "";
@@ -176,6 +195,8 @@
         if (cred.user.email !== ADMIN_EMAIL) {
           await signOut(auth);
           loginError.textContent = "Not authorized as admin.";
+        } else {
+          showAdmin();
         }
       } catch (e) {
         loginError.textContent = e.message;
@@ -183,16 +204,15 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      hasRedirectedOnLogin = false;
       await signOut(auth);
-      adminView.classList.add("hidden");
-      storeView.classList.remove("hidden");
+      showStore();
     });
 
     onAuthStateChanged(auth, (user) => {
-      if (user && user.email === ADMIN_EMAIL) {
-        adminLogin.classList.add("hidden");
-        storeView.classList.add("hidden");
-        adminView.classList.remove("hidden");
+      if (user && user.email === ADMIN_EMAIL && !hasRedirectedOnLogin) {
+        hasRedirectedOnLogin = true;
+        showAdmin();
       }
     });
 
