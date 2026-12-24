@@ -66,7 +66,6 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
 
 @media(max-width:600px){header{padding:10px 12px}.brand small{display:none}.header-actions input{width:115px}.header-actions #themeToggle{width:32px;height:32px;font-size:18px}.form-grid{grid-template-columns:1fr}nav{gap:2px}nav button{font-size:13px;padding:10px 9px}main{padding:0 0 100px}.section-head{padding:0 14px}.card{gap:8px;padding:9px 10px;min-height:78px}.product-img{width:54px;height:54px;flex-basis:54px;border-radius:11px}.card-body{flex:1;min-width:0}.card h3{font-size:14px;line-height:1.2;margin-bottom:3px}.card-body .muted{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 3px}.price{font-size:15px}.card-actions{gap:5px}.card-actions button:first-child{width:32px;height:34px;font-size:20px}.card-actions button:last-child{width:88px;min-width:88px;height:34px;padding:0 3px;font-size:9px}}
 
-/* Only the app action buttons are blue; Bag stays red. */
 .card-actions button:first-child,
 .card-actions button:last-child {background:#2878f0;color:#fff;border-color:#2878f0}
 .card-actions button:first-child {box-shadow:0 2px 6px #2878f033}
@@ -195,8 +194,6 @@ state.pageVisibility={apps:true,courses:true,products:true,...(state.pageVisibil
 function openStoreDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('data'))req.result.createObjectStore('data')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open local database.'))})}
 async function persist(){
  const snapshot=state;
- let idbError=null;
- // Primary save: IndexedDB (supports larger image data than localStorage).
  try{
   if(!storeDB)storeDB=await openStoreDB();
   await new Promise((resolve,reject)=>{
@@ -207,15 +204,12 @@ async function persist(){
    tx.onerror=()=>reject(tx.error||new Error('IndexedDB write failed.'));
    tx.onabort=()=>reject(tx.error||new Error('IndexedDB save was interrupted.'));
   });
-  // Keep a small recovery copy without large images; the full content is in IndexedDB.
   try{localStorage.setItem(KEY,JSON.stringify({...snapshot,settings:{...snapshot.settings,logo:undefined},products:snapshot.products.map(p=>({...p,image:undefined,gallery:[]})),courses:snapshot.courses.map(c=>({...c,image:undefined,gallery:[]})),banner:null,ads:{...snapshot.ads,items:[]}}))}catch(e){}
   return true;
  }catch(error){
-  idbError=error;
   console.error('IndexedDB save failed; trying local backup:',error);
   storeDB=null;
  }
- // Recovery save for browsers where IndexedDB is blocked/unavailable.
  try{
   localStorage.setItem(KEY,JSON.stringify(snapshot));
   toast('Saved in this browser. For large photos, browser storage may be limited.');
@@ -240,7 +234,6 @@ async function initializeStore(){
   });
   if(saved){state=saved;}
   else{
-   // If the database is empty, recover the last complete local backup when available.
    try{const backup=localStorage.getItem(KEY);if(backup){const parsed=JSON.parse(backup);if(parsed&&typeof parsed==='object')state={...state,...parsed}}}catch(e){}
    await persist();
   }
@@ -298,7 +291,7 @@ document.getElementById('offers').innerHTML=state.products.filter(p=>discountFor
 document.getElementById('courses').innerHTML=courseMatches.map(c=>productCard({...c,type:'course'})).join('')||'<div class="empty">No courses found.</div>';
 document.getElementById('courseCount').textContent=courseMatches.length+' courses';
 document.getElementById('standaloneProductCount').textContent=standalone.length+' products';
-document.getElementById('cartCount').textContent=state.cart.length;renderContact();document.getElementById('cartCount').textContent=state.cart.length;renderContact();
+document.getElementById('cartCount').textContent=state.cart.length;renderContact();
 let b=document.getElementById('banner');if(state.banner&&state.banner.image){b.style.display='block';document.getElementById('bannerImage').src=state.banner.image;document.getElementById('bannerCopy').innerHTML=`<h2>${esc(state.banner.title||'')}</h2><p>${esc(state.banner.desc||'')}</p>${state.banner.button?`<button>${esc(state.banner.button)}</button>`:''}`}else b.style.display='none';renderAdminLists();renderAdminOverview();renderCart()}
 function renderContact(){
  const st=state.settings||{};const links=document.getElementById('contactLinks');
@@ -318,14 +311,12 @@ function renderAdminOverview(){
  const values={adminAppTotal:apps,adminCourseTotal:courses,adminProductTotal:products,adminOfferTotal:offers};
  Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value});
 }
-
 function renderAdminLists(){
  let el=document.getElementById('adminProducts');
  if(el)el.innerHTML=state.products.filter(p=>(p.type||'app')===(document.getElementById('pType')?.value||'app')).map(p=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><span>${esc(p.name)} — ₹${p.price}</span><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></div>`).join('')||'<p class="muted">No items added yet.</p>';
  let ce=document.getElementById('adminCourses');
  if(ce)ce.innerHTML=state.courses.map(c=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><span>${esc(c.name)} — ₹${Number(c.price).toFixed(2)} ${c.rating!==undefined&&c.rating!==''?` · ★ ${Number(c.rating).toFixed(1)}`:''}</span><button class="secondary" onclick="editCourse('${c.id}')">Edit</button><button class="danger" onclick="deleteCourse('${c.id}')">Delete</button></div>`).join('')||'<p class="muted">No courses added yet.</p>';
 }
-
 function showView(id,btn){const unavailable=(id==='homeView'&&state.pageVisibility?.apps===false)||(id==='coursesView'&&state.pageVisibility?.courses===false)||(id==='productsView'&&state.pageVisibility?.products===false);['homeView','productDetailView','coursesView','productsView','offersView','listView','contactView','adminLogin','adminView','pageUnavailable'].forEach(x=>document.getElementById(x).classList.add('hidden'));if(unavailable){document.getElementById('pageUnavailable').classList.remove('hidden')}else{document.getElementById(id).classList.remove('hidden')}document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='listView')renderCart()}
 function openAdmin(){showView('adminLogin',document.getElementById('navAdmin'));document.getElementById('pin').value='';document.getElementById('loginError').textContent=''}
 function updateAdminLockoutUI(){
@@ -415,145 +406,33 @@ async function saveCourse(){
   if(await persist()){clearCourseForm();render();toast('Course saved successfully')}
  }catch(e){console.error(e);toast(e.message||'Could not save course')}
 }
-function clearCourseForm(){
- cEditId.value='';cName.value='';cPrice.value='';cRating.value='';cLikes.value='0';cDislikes.value='0';cDiscount.value='';cFree.checked=false;
- cDesc.value='';cLongDesc.value='';cDetails.value='';cYoutube.value='';cImage.value='';cGallery.value='';
-}
-function editCourse(id){
- const c=state.courses.find(x=>x.id===id);if(!c)return;
- cEditId.value=c.id;cName.value=c.name||'';cPrice.value=c.price??'';cRating.value=c.rating??'';cLikes.value=Number(c.likes)||0;cDislikes.value=Number(c.dislikes)||0;
- cDiscount.value=c.discount??'';cFree.checked=c.free===true;cDesc.value=c.desc||'';cLongDesc.value=c.longDesc||'';
- cDetails.value=c.details||'';cYoutube.value=c.youtube||'';
- document.getElementById('coursesAdmin').scrollIntoView({behavior:'smooth'});
-}
-async function deleteCourse(id){
- if(!confirm('Delete this course from the website?'))return;
- state.courses=state.courses.filter(c=>c.id!==id);if(await persist())render();
-}
+function clearCourseForm(){cEditId.value='';cName.value='';cPrice.value='';cRating.value='';cLikes.value='0';cDislikes.value='0';cDiscount.value='';cFree.checked=false;cDesc.value='';cLongDesc.value='';cDetails.value='';cYoutube.value='';cImage.value='';cGallery.value=''}
+function editCourse(id){const c=state.courses.find(x=>x.id===id);if(!c)return;cEditId.value=c.id;cName.value=c.name||'';cPrice.value=c.price??'';cRating.value=c.rating??'';cLikes.value=Number(c.likes)||0;cDislikes.value=Number(c.dislikes)||0;cDiscount.value=c.discount??'';cFree.checked=c.free===true;cDesc.value=c.desc||'';cLongDesc.value=c.longDesc||'';cDetails.value=c.details||'';cYoutube.value=c.youtube||'';document.getElementById('coursesAdmin').scrollIntoView({behavior:'smooth'})}
+async function deleteCourse(id){if(!confirm('Delete this course from the website?'))return;state.courses=state.courses.filter(c=>c.id!==id);if(await persist())render()}
 function courseDetails(id){details(id,'course')}
-
-
 function readAdFile(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);if(!(file.type.startsWith('image/')||file.type.startsWith('video/')))return reject(new Error('Choose an image or video file.'));const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Could not read ad file.'));r.readAsDataURL(file)})}
-function ensureAdList(){
- state.ads=state.ads||{enabled:false,repeat:0,items:[]};
- if(!Array.isArray(state.ads.items)){
-  const old=state.ads;
-  state.ads.items=old.media?[{id:'legacy-ad',type:old.type||'image',media:old.media,title:old.title||'',description:old.description||'',link:old.link||''}]:[];
- }
-}
-function renderSavedAds(){
- ensureAdList();
- const box=document.getElementById('savedAdsList');if(!box)return;
- box.innerHTML=state.ads.items.map((a,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><span><b>Ad ${i+1}:</b> ${esc(a.title|| (a.type==='video'?'Video advertisement':'Photo advertisement'))} <small class="muted">(${a.type==='video'?'Video':'Photo'})</small></span><button class="danger" onclick="deleteSavedAd(${i})">Delete</button></div>`).join('')||'<p class="muted">No advertisements added yet.</p>';
-}
-function loadAdForm(){
- ensureAdList();const a=state.ads;
- adEnabled.checked=!!a.enabled;adType.value='image';adRepeat.value=Number(a.repeat)||0;
- adTitle.value='';adDescription.value='';adLink.value='';
- adStatus.textContent=`${a.items.length} advertisement(s) saved. Add another advertisement using the form above.`;
- renderSavedAds();
-}
-async function saveAdSettings(){
- try{
-  const file=adMedia.files[0];if(!file){toast('Choose a photo or video to add.');return}
-  const media=await readAdFile(file);ensureAdList();
-  state.ads.items.push({id:'ad-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type:file.type.startsWith('video/')?'video':'image',media,title:adTitle.value.trim(),description:adDescription.value.trim(),link:adLink.value.trim()});
-  state.ads.enabled=adEnabled.checked;
-  state.ads.repeat=Math.max(0,Math.min(1440,Number(adRepeat.value)||0));
-  if(await persist()){
-   adMedia.value='';adTitle.value='';adDescription.value='';adLink.value='';
-   adStatus.textContent=`Advertisement added. ${state.ads.items.length} advertisement(s) saved.`;
-   renderSavedAds();toast('Advertisement added');
-  }
- }catch(e){toast(e.message||'Could not save ad settings.')}
-}
-async function deleteSavedAd(index){
- ensureAdList();if(index<0||index>=state.ads.items.length)return;
- state.ads.items.splice(index,1);
- if(!state.ads.items.length)state.ads.enabled=false;
- if(await persist()){renderSavedAds();adStatus.textContent=`${state.ads.items.length} advertisement(s) saved.`;toast('Advertisement deleted')}
-}
-async function disableAd(){
- ensureAdList();state.ads.enabled=false;
- if(await persist()){adEnabled.checked=false;adStatus.textContent='All advertisements are disabled.';toast('All ads disabled')}
-}
+function ensureAdList(){state.ads=state.ads||{enabled:false,repeat:0,items:[]};if(!Array.isArray(state.ads.items)){const old=state.ads;state.ads.items=old.media?[{id:'legacy-ad',type:old.type||'image',media:old.media,title:old.title||'',description:old.description||'',link:old.link||''}]:[]}}
+function renderSavedAds(){ensureAdList();const box=document.getElementById('savedAdsList');if(!box)return;box.innerHTML=state.ads.items.map((a,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><span><b>Ad ${i+1}:</b> ${esc(a.title||(a.type==='video'?'Video advertisement':'Photo advertisement'))} <small class="muted">(${a.type==='video'?'Video':'Photo'})</small></span><button class="danger" onclick="deleteSavedAd(${i})">Delete</button></div>`).join('')||'<p class="muted">No advertisements added yet.</p>'}
+function loadAdForm(){ensureAdList();const a=state.ads;adEnabled.checked=!!a.enabled;adType.value='image';adRepeat.value=Number(a.repeat)||0;adTitle.value='';adDescription.value='';adLink.value='';adStatus.textContent=`${a.items.length} advertisement(s) saved. Add another advertisement using the form above.`;renderSavedAds()}
+async function saveAdSettings(){try{const file=adMedia.files[0];if(!file){toast('Choose a photo or video to add.');return}const media=await readAdFile(file);ensureAdList();state.ads.items.push({id:'ad-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type:file.type.startsWith('video/')?'video':'image',media,title:adTitle.value.trim(),description:adDescription.value.trim(),link:adLink.value.trim()});state.ads.enabled=adEnabled.checked;state.ads.repeat=Math.max(0,Math.min(1440,Number(adRepeat.value)||0));if(await persist()){adMedia.value='';adTitle.value='';adDescription.value='';adLink.value='';adStatus.textContent=`Advertisement added. ${state.ads.items.length} advertisement(s) saved.`;renderSavedAds();toast('Advertisement added')}}catch(e){toast(e.message||'Could not save ad settings.')}}
+async function deleteSavedAd(index){ensureAdList();if(index<0||index>=state.ads.items.length)return;state.ads.items.splice(index,1);if(!state.ads.items.length)state.ads.enabled=false;if(await persist()){renderSavedAds();adStatus.textContent=`${state.ads.items.length} advertisement(s) saved.`;toast('Advertisement deleted')}}
+async function disableAd(){ensureAdList();state.ads.enabled=false;if(await persist()){adEnabled.checked=false;adStatus.textContent='All advertisements are disabled.';toast('All ads disabled')}}
 let activeAdForLink=null;
-function closeAd(layer){if(layer)layer.remove();}
-function showAd(adOverride){
- ensureAdList();
- const a=adOverride||state.ads.items[Number(sessionStorage.getItem('storeAdRotationIndex')||0)%Math.max(1,state.ads.items.length)];
- // Preview ads are allowed even when scheduled advertisements are disabled.
- if((!adOverride&&!state.ads.enabled)||!a||!a.media||document.querySelector('.ad-overlay'))return false;
- activeAdForLink=a;
- const layer=document.createElement('div');layer.className='ad-overlay';
- const media=a.type==='video'?`<video src="${a.media}" controls autoplay playsinline></video>`:`<img src="${a.media}" alt="Advertisement">`;
- layer.innerHTML=`<div class="ad-box"><button class="ad-close" aria-label="Close advertisement">×</button><div class="ad-label">ADVERTISEMENT</div>${a.title?`<h2>${esc(a.title)}</h2>`:''}${media}${a.description?`<p>${esc(a.description)}</p>`:''}${a.link?'<button class="ad-learn-more" type="button">Learn More</button>':''}</div>`;
- layer.querySelector('.ad-close').addEventListener('click',()=>closeAd(layer));
- const learnMore=layer.querySelector('.ad-learn-more');if(learnMore)learnMore.addEventListener('click',openAdLink);
- document.body.appendChild(layer);layer.addEventListener('click',e=>{if(e.target===layer)closeAd(layer)});return true;
-}
+function closeAd(layer){if(layer)layer.remove()}
+function showAd(adOverride){ensureAdList();const a=adOverride||state.ads.items[Number(sessionStorage.getItem('storeAdRotationIndex')||0)%Math.max(1,state.ads.items.length)];if((!adOverride&&!state.ads.enabled)||!a||!a.media||document.querySelector('.ad-overlay'))return false;activeAdForLink=a;const layer=document.createElement('div');layer.className='ad-overlay';const media=a.type==='video'?`<video src="${a.media}" controls autoplay playsinline></video>`:`<img src="${a.media}" alt="Advertisement">`;layer.innerHTML=`<div class="ad-box"><button class="ad-close" aria-label="Close advertisement">×</button><div class="ad-label">ADVERTISEMENT</div>${a.title?`<h2>${esc(a.title)}</h2>`:''}${media}${a.description?`<p>${esc(a.description)}</p>`:''}${a.link?'<button class="ad-learn-more" type="button">Learn More</button>':''}</div>`;layer.querySelector('.ad-close').addEventListener('click',()=>closeAd(layer));const learnMore=layer.querySelector('.ad-learn-more');if(learnMore)learnMore.addEventListener('click',openAdLink);document.body.appendChild(layer);layer.addEventListener('click',e=>{if(e.target===layer)closeAd(layer)});return true}
 function openAdLink(){const link=activeAdForLink?.link;if(!link)return;try{const u=new URL(link);if(u.protocol==='https:'||u.protocol==='http:')window.open(u.href,'_blank','noopener')}catch(e){}}
-function previewAd(){
- const file=adMedia.files[0];
- const show=(media,type)=>showAd({enabled:true,type,media,title:adTitle.value,description:adDescription.value,link:adLink.value});
- if(file){readAdFile(file).then(media=>show(media,file.type.startsWith('video/')?'video':'image')).catch(e=>toast(e.message))}
- else toast('Choose a photo or video file to preview.');
-}
+function previewAd(){const file=adMedia.files[0];const show=(media,type)=>showAd({enabled:true,type,media,title:adTitle.value,description:adDescription.value,link:adLink.value});if(file){readAdFile(file).then(media=>show(media,file.type.startsWith('video/')?'video':'image')).catch(e=>toast(e.message))}else toast('Choose a photo or video file to preview.')}
 let adScheduleTimer=null;
-function checkAndShowScheduledAd(reason='timer'){
- ensureAdList();
- const ads=state.ads.items;
- if(!state.ads.enabled||!ads.length||document.querySelector('.ad-overlay'))return;
- const last=Number(sessionStorage.getItem('storeAdLastShown')||0);
- const repeat=Math.max(0,Number(state.ads.repeat)||0)*60000;
- // With interval 0, show once on opening and then only after the visitor leaves
- // the page and returns. This prevents focus events from repeatedly popping ads.
- if(repeat===0){
-  if(reason==='start'&&!last || reason==='resume'&&sessionStorage.getItem('storeAdWasHidden')==='1'){
-   const idx=Number(sessionStorage.getItem('storeAdRotationIndex')||0)%ads.length;
-   if(showAd(ads[idx])){
-    sessionStorage.setItem('storeAdRotationIndex',String((idx+1)%ads.length));
-    sessionStorage.setItem('storeAdLastShown',String(Date.now()));
-    sessionStorage.removeItem('storeAdWasHidden');
-   }
-  }
-  return;
- }
- if(!last||Date.now()-last>=repeat){
-  const idx=Number(sessionStorage.getItem('storeAdRotationIndex')||0)%ads.length;
-  if(showAd(ads[idx])){
-   sessionStorage.setItem('storeAdRotationIndex',String((idx+1)%ads.length));
-   sessionStorage.setItem('storeAdLastShown',String(Date.now()));
-  }
- }
-}
-function startAdSchedule(){
- if(adScheduleTimer){clearInterval(adScheduleTimer);adScheduleTimer=null}
- checkAndShowScheduledAd('start');
- const repeat=Math.max(0,Number(state.ads?.repeat)||0)*60000;
- if(repeat>0)adScheduleTimer=setInterval(()=>checkAndShowScheduledAd('timer'),Math.max(15000,Math.min(30000,repeat)));
-}
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){sessionStorage.setItem('storeAdWasHidden','1');}
- else checkAndShowScheduledAd('resume');
-});
+function checkAndShowScheduledAd(reason='timer'){ensureAdList();const ads=state.ads.items;if(!state.ads.enabled||!ads.length||document.querySelector('.ad-overlay'))return;const last=Number(sessionStorage.getItem('storeAdLastShown')||0);const repeat=Math.max(0,Number(state.ads.repeat)||0)*60000;if(repeat===0){if(reason==='start'&&!last||reason==='resume'&&sessionStorage.getItem('storeAdWasHidden')==='1'){const idx=Number(sessionStorage.getItem('storeAdRotationIndex')||0)%ads.length;if(showAd(ads[idx])){sessionStorage.setItem('storeAdRotationIndex',String((idx+1)%ads.length));sessionStorage.setItem('storeAdLastShown',String(Date.now()));sessionStorage.removeItem('storeAdWasHidden')}}return}if(!last||Date.now()-last>=repeat){const idx=Number(sessionStorage.getItem('storeAdRotationIndex')||0)%ads.length;if(showAd(ads[idx])){sessionStorage.setItem('storeAdRotationIndex',String((idx+1)%ads.length));sessionStorage.setItem('storeAdLastShown',String(Date.now()))}}}
+function startAdSchedule(){if(adScheduleTimer){clearInterval(adScheduleTimer);adScheduleTimer=null}checkAndShowScheduledAd('start');const repeat=Math.max(0,Number(state.ads?.repeat)||0)*60000;if(repeat>0)adScheduleTimer=setInterval(()=>checkAndShowScheduledAd('timer'),Math.max(15000,Math.min(30000,repeat)))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sessionStorage.setItem('storeAdWasHidden','1')}else checkAndShowScheduledAd('resume')});
 window.addEventListener('pageshow',()=>checkAndShowScheduledAd('resume'));
-
 function openPhoto(src){const layer=document.createElement('div');layer.className='photo-viewer';layer.innerHTML=`<button aria-label="Close image" onclick="this.parentElement.remove()">×</button><img src="${src}" draggable="false" oncontextmenu="return false" alt="Full-screen photo">`;layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.appendChild(layer)}
 function addCart(id){if(!state.cart.includes(id))state.cart.push(id);persist();render();toast('Added to your list')}
 function renderCart(){let items=state.cart.map(id=>state.products.find(p=>p.id===id)).filter(Boolean);cartItems.innerHTML=items.length?items.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} — ₹${price(p).toFixed(2)}</span><button class="danger" onclick="removeCart('${p.id}')">Remove</button></div>`).join('')+`<h3 style="margin-top:15px">Total: ₹${items.reduce((a,p)=>a+price(p),0).toFixed(2)}</h3><p class="muted">Checkout/payment must be connected to a secure payment provider before accepting real payments.</p>`:'<div class="empty">Your list is empty.</div>'}
 function removeCart(id){state.cart=state.cart.filter(x=>x!==id);persist();render()}
-function showCart(){showView('listView',document.querySelector('nav button:nth-child(4)'))}
-// Press and hold only the first letter M in My List for 1.5 seconds to open Admin Login.
-(()=>{const trigger=document.getElementById('myListAdminTrigger');if(!trigger)return;let holdTimer=null;let fired=false;const cancel=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};const start=e=>{if(e.type==='pointerdown'&&e.button!==undefined&&e.button!==0)return;cancel();fired=false;holdTimer=setTimeout(()=>{holdTimer=null;fired=true;openAdmin()},1500)};trigger.addEventListener('pointerdown',start);trigger.addEventListener('touchstart',start,{passive:true});['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>trigger.addEventListener(ev,cancel));trigger.addEventListener('contextmenu',e=>e.preventDefault());trigger.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopPropagation();fired=false}},true);})();
-function youtubeEmbed(url){
- try{
-  const u=new URL(url);let id='';
-  if(u.hostname.includes('youtu.be')) id=u.pathname.slice(1);
-  else if(u.hostname.includes('youtube.com')) id=u.searchParams.get('v')||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1])||'';
-  return id?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`:'';
- }catch(e){return ''}
-}
+(()=>{const trigger=document.getElementById('myListAdminTrigger');if(!trigger)return;let holdTimer=null;let fired=false;const cancel=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};const start=e=>{if(e.type==='pointerdown'&&e.button!==undefined&&e.button!==0)return;cancel();fired=false;holdTimer=setTimeout(()=>{holdTimer=null;fired=true;openAdmin()},1500)};trigger.addEventListener('pointerdown',start);trigger.addEventListener('touchstart',start,{passive:true});['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>trigger.addEventListener(ev,cancel));trigger.addEventListener('contextmenu',e=>e.preventDefault());trigger.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopPropagation();fired=false}},true)})();
+function youtubeEmbed(url){try{const u=new URL(url);let id='';if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1);else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1])||'';return id?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`:''}catch(e){return ''}}
 function details(id,kind='item'){
  let p=kind==='course'?state.courses.find(x=>x.id===id):state.products.find(x=>x.id===id);if(!p)return;
  const gallery=(p.gallery||[]).filter(Boolean);
@@ -576,6 +455,61 @@ function updateThemeButton(){const isDark=document.body.classList.contains('dark
 function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('storeDark',document.body.classList.contains('dark')?'1':'0');updateThemeButton()}
 function scrollCourses(){showView('coursesView',document.querySelector('nav button:nth-child(3)'))}
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});document.addEventListener('dragstart',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});if(localStorage.getItem('storeDark')==='1')document.body.classList.add('dark');updateThemeButton();initializeStore();
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBijA0HTeqGfqFLmWjbEXWyrcx33EuZ220",
+    authDomain: "reveal-site.firebaseapp.com",
+    databaseURL: "https://reveal-site-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "reveal-site",
+    storageBucket: "reveal-site.firebasestorage.app",
+    messagingSenderId: "13025562342",
+    appId: "1:13025562342:web:06dc6232d648179821b527",
+    measurementId: "G-CDX7SDZQQB"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+
+  const textRef = ref(db, "siteText");
+  onValue(textRef, (snap) => {
+    const val = snap.val();
+    const descEl = document.getElementById("siteDescription");
+    if (val && descEl) {
+      descEl.textContent = typeof val === "string" ? val : (val.description || descEl.textContent);
+    }
+  });
+
+  const likesRef = ref(db, "likes");
+  onValue(likesRef, (snap) => {
+    const data = snap.val();
+    if (!data || typeof data !== "object") return;
+    Object.entries(data).forEach(([key, count]) => {
+      const el = document.getElementById(`likeCount-${key}`);
+      if (el && typeof count === "number") el.textContent = count;
+    });
+  });
+
+  const origVote = window.voteOnItem;
+  window.voteOnItem = function (kind, id, choice) {
+    if (typeof origVote === "function") origVote(kind, id, choice);
+    if (choice === "like") {
+      runTransaction(ref(db, `likes/${kind}-${id}`), (curr) => (Number(curr) || 0) + 1).catch(() => {});
+    }
+  };
+
+  window.firebaseAdminLogin = (email, password) => signInWithEmailAndPassword(auth, email, password);
+  window.firebaseAdminLogout = () => signOut(auth);
+  window.firebaseSaveSiteText = (text) => set(textRef, text);
+
+  onAuthStateChanged(auth, (user) => {
+    window.__firebaseAdminUser = user || null;
+  });
 </script>
 </body>
 </html>
